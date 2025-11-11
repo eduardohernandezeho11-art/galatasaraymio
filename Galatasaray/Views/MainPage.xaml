@@ -1,72 +1,268 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Galatasaray.MainPage">
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:microcharts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
+    x:Class="Galatasaray.MainPage"
+    Title="Monitoreo de Sensores"
+    BackgroundColor="#F0F0F0">
+
+    <ContentPage.Resources>
+        <Color x:Key="PrimaryColor">#99004C</Color>
+        <Color x:Key="SecondaryColor">#FFD700</Color>
+        <Color x:Key="TertiaryColor">#FFD700</Color>
+        <Color x:Key="BackgroundColor">#FFFFFF</Color>
+        <Color x:Key="TextColorDark">#1A1A1A</Color>
+        <Color x:Key="TextColorLight">#606060</Color>
+        <Color x:Key="CardStrokeColor">#E0E0E0</Color>
+        <Color x:Key="DangerColor">#C0392B</Color>
+        <Color x:Key="BarTrackColor">#D5D5D5</Color>
+        <Color x:Key="SliderThumbColor">#99004C</Color>
+        <Style TargetType="Label" x:Key="DisplayTitle">
+            <Setter Property="TextColor" Value="{StaticResource PrimaryColor}" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style TargetType="Label" x:Key="SectionHeader">
+            <Setter Property="TextColor" Value="{StaticResource TextColorDark}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style TargetType="Label" x:Key="ReadingValue">
+            <Setter Property="TextColor" Value="{StaticResource PrimaryColor}" />
+            <Setter Property="FontSize" Value="32" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style TargetType="Label" x:Key="Subtitle">
+            <Setter Property="TextColor" Value="{StaticResource TextColorLight}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style TargetType="Border" x:Key="FloatingCard">
+            <Setter Property="Stroke" Value="{StaticResource CardStrokeColor}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Background" Value="{StaticResource BackgroundColor}" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Shadow">
+                <Setter.Value>
+                    <Shadow Brush="#000000" Opacity="0.1" Radius="5" Offset="2,2" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Button" x:Key="AccentBtn">
+            <Setter Property="BackgroundColor" Value="{StaticResource PrimaryColor}" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="FontAttributes" Value="Bold"/>
+        </Style>
+        <Style TargetType="Button" x:Key="EraseBtn">
+            <Setter Property="BackgroundColor" Value="{StaticResource DangerColor}" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="FontAttributes" Value="Bold"/>
+        </Style>
+        <Style TargetType="Slider" x:Key="ProgressBar">
+            <Setter Property="IsEnabled" Value="False"/>
+            <Setter Property="InputTransparent" Value="True"/>
+            <Setter Property="ThumbColor" Value="Transparent"/>
+            <Setter Property="HeightRequest" Value="12"/>
+            <Setter Property="MinimumTrackColor" Value="{StaticResource SecondaryColor}"/>
+            <Setter Property="MaximumTrackColor" Value="{StaticResource BarTrackColor}"/>
+            <Setter Property="BackgroundColor" Value="Transparent"/>
+        </Style>
+        <Style TargetType="Switch">
+            <Setter Property="OnColor" Value="{StaticResource SecondaryColor}" />
+            <Setter Property="ThumbColor" Value="White" />
+        </Style>
+        <Style TargetType="Border" x:Key="StatusChip">
+            <Setter Property="Background" Value="#F8E5EF" />
+            <Setter Property="Stroke" Value="{StaticResource PrimaryColor}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="16"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+
+        <Style TargetType="Label" x:Key="SliderLabel" BasedOn="{StaticResource Subtitle}">
+            <Setter Property="TextColor" Value="{StaticResource TextColorLight}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="VerticalOptions" Value="Center"/>
+            <Setter Property="HorizontalOptions" Value="Center"/>
+        </Style>
+
+    </ContentPage.Resources>
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="16">
-            <Grid ColumnDefinitions="*,*">
-                <Button Text="Iniciar todos" Command="{Binding StartAllCommand}" />
-                <Button Text="Detener todos" Command="{Binding StopAllCommand}" />
+        <VerticalStackLayout Padding="20,16" Spacing="16">
+
+            <VerticalStackLayout Spacing="8">
+                <Image Source="descarga.png"
+       WidthRequest="200" HeightRequest="200" Aspect="AspectFit" />
+                <Label Text="🚀 Monitoreo de Dispositivo" Style="{StaticResource DisplayTitle}" />
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Border Style="{StaticResource StatusChip}">
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                            <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{StaticResource SecondaryColor}"/>
+                            <Label Text="Conexión Activa" Style="{StaticResource Subtitle}" TextColor="{StaticResource PrimaryColor}"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Label Text="{Binding StatusText}" Style="{StaticResource Subtitle}" TextColor="{StaticResource TextColorDark}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0" Text="▶ Iniciar Sensores" Style="{StaticResource AccentBtn}" Command="{Binding StartAllCommand}" />
+                <Button Grid.Column="1" Text="⏹ Detener Sensores" Style="{StaticResource EraseBtn}" Command="{Binding StopAllCommand}" />
             </Grid>
 
-            <!-- Acelerómetro -->
-            <Frame>
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Acelerómetro" FontAttributes="Bold"/>
-                    <Label FontSize="28"
-                 Text="{Binding AccelX, StringFormat='X {0:F2} g'}"/>
-                    <Label FontSize="28"
-                 Text="{Binding AccelY, StringFormat='Y {0:F2} g'}"/>
-                    <Label FontSize="28"
-                 Text="{Binding AccelZ, StringFormat='Z {0:F2} g'}"/>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                        <Label Text="Activo" VerticalOptions="Center"/>
-                        <Switch IsEnabled="{Binding AccelSupported}" IsToggled="{Binding AccelOn}"/>
-                    </Grid>
-                </VerticalStackLayout>
-            </Frame>
+            <VerticalStackLayout Spacing="15">
 
-            <!-- Brújula -->
-            <Frame>
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Brújula" FontAttributes="Bold"/>
-                    <Label FontSize="28" Text="{Binding CompassHeading, StringFormat='{0:F0}°'}"/>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                        <Label Text="Activo" VerticalOptions="Center"/>
-                        <Switch IsEnabled="{Binding CompassSupported}" IsToggled="{Binding CompassOn}"/>
-                    </Grid>
-                </VerticalStackLayout>
-            </Frame>
+                <Border Style="{StaticResource FloatingCard}">
+                    <VerticalStackLayout Spacing="12">
 
-            <!-- Barómetro -->
-            <Frame>
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Barómetro" FontAttributes="Bold"/>
-                    <Label FontSize="28" Text="{Binding BaroHpa, StringFormat='{0:F1} hPa'}"/>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                        <Label Text="Activo" VerticalOptions="Center"/>
-                        <Switch IsEnabled="{Binding BaroSupported}" IsToggled="{Binding BaroOn}"/>
-                    </Grid>
-                </VerticalStackLayout>
-            </Frame>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 
-            <!-- Giroscopio -->
-            <Frame>
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Giroscopio" FontAttributes="Bold"/>
-                    <Label FontSize="28" Text="{Binding GyroX, StringFormat='X {0:F2} rad/s'}"/>
-                    <Label FontSize="28" Text="{Binding GyroY, StringFormat='Y {0:F2} rad/s'}"/>
-                    <Label FontSize="28" Text="{Binding GyroZ, StringFormat='Z {0:F2} rad/s'}"/>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                        <Label Text="Activo" VerticalOptions="Center"/>
-                        <Switch IsEnabled="{Binding GyroSupported}" IsToggled="{Binding GyroOn}"/>
-                    </Grid>
-                </VerticalStackLayout>
-            </Frame>
+                            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
 
-            <Label FontSize="12" Text="{Binding StatusText}"/>
+                                <Image Source="acelerometro_icono.png"
+                                       WidthRequest="80" HeightRequest="80" Aspect="AspectFit" />
+
+                                <Label Text="Acelerómetro"
+                                       Style="{StaticResource SectionHeader}"
+                                       VerticalOptions="Center" />
+
+                            </HorizontalStackLayout>
+
+                            <Switch Grid.Column="1" IsEnabled="{Binding AccelSupported}" IsToggled="{Binding AccelOn}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="{Binding AccelX, StringFormat='X: {0:F2} g'}" Style="{StaticResource ReadingValue}" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource TextColorDark}" />
+                                <Slider Style="{StaticResource ProgressBar}" Minimum="-2" Maximum="2" Value="{Binding AccelX}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="{Binding AccelY, StringFormat='Y: {0:F2} g'}" Style="{StaticResource ReadingValue}" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource TextColorDark}" />
+                                <Slider Style="{StaticResource ProgressBar}" Minimum="-2" Maximum="2" Value="{Binding AccelY}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" Spacing="4">
+                                <Label Text="{Binding AccelZ, StringFormat='Z: {0:F2} g'}" Style="{StaticResource ReadingValue}" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource TextColorDark}" />
+                                <Slider Style="{StaticResource ProgressBar}" Minimum="-2" Maximum="2" Value="{Binding AccelZ}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="Rango de Gravedad: −2g … +2g" Style="{StaticResource SliderLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource FloatingCard}">
+                    <VerticalStackLayout Spacing="8">
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                <Image Source="compass_icon.png"
+                       WidthRequest="80" HeightRequest="80" Aspect="AspectFit" />
+                                <Label Text="Brújula" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <Switch Grid.Column="1" IsEnabled="{Binding CompassSupported}" IsToggled="{Binding CompassOn}" />
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+
+                            <Label Text="Orientación:" 
+                   Style="{StaticResource SectionHeader}" 
+                   TextColor="{StaticResource TextColorLight}" 
+                   HorizontalOptions="Center" />
+
+                            <Border WidthRequest="100"
+                    HeightRequest="100"
+                    Stroke="{StaticResource PrimaryColor}"
+                    StrokeThickness="2">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="50" />
+                                </Border.StrokeShape>
+
+                                <Label Text="{Binding CompassHeading, StringFormat='{0:F0}°'}"
+                       Style="{StaticResource ReadingValue}"
+                       FontSize="32" 
+                       TextColor="{StaticResource TextColorDark}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+                            </Border>
+
+                        </VerticalStackLayout>
+                        <Slider Style="{StaticResource ProgressBar}" Minimum="0" Maximum="360" Value="{Binding CompassHeading}" MinimumTrackColor="{StaticResource TertiaryColor}" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource FloatingCard}">
+                    <VerticalStackLayout Spacing="8">
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                <Image Source="barometro.png"
+                                       WidthRequest="80" HeightRequest="80" Aspect="AspectFit" />
+                                <Label Text="Barómetro" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <Switch Grid.Column="1" IsEnabled="{Binding BaroSupported}" IsToggled="{Binding BaroOn}" />
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="15" VerticalOptions="Center" HorizontalOptions="Center">
+                            <Label Text="Presión:" Style="{StaticResource SectionHeader}" TextColor="{StaticResource TextColorDark}" VerticalOptions="Center"/>
+                            <Label Text="{Binding BaroHpa, StringFormat='{0:F1} hPa'}" Style="{StaticResource ReadingValue}" FontSize="32" TextColor="{StaticResource TextColorDark}" />
+                        </HorizontalStackLayout>
+                        <Slider Style="{StaticResource ProgressBar}" Minimum="900" Maximum="1100" Value="{Binding BaroHpa}" />
+                        <Label Text="Rango 900 … 1100 hPa" Style="{StaticResource SliderLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource FloatingCard}">
+                    <VerticalStackLayout Spacing="12">
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                <Image Source="gyroscope_icon.png"
+                                       WidthRequest="80" HeightRequest="80" Aspect="AspectFit" />
+                                <Label Text="Giroscopio" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <Switch Grid.Column="1" IsEnabled="{Binding GyroSupported}" IsToggled="{Binding GyroOn}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="{Binding GyroX, StringFormat='X: {0:F2} rad/s'}" Style="{StaticResource ReadingValue}" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource TextColorDark}" />
+                                <Slider Style="{StaticResource ProgressBar}" Minimum="-10" Maximum="10" Value="{Binding GyroX}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="{Binding GyroY, StringFormat='Y: {0:F2} rad/s'}" Style="{StaticResource ReadingValue}" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource TextColorDark}" />
+                                <Slider Style="{StaticResource ProgressBar}" Minimum="-10" Maximum="10" Value="{Binding GyroY}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" Spacing="4">
+                                <Label Text="{Binding GyroZ, StringFormat='Z: {0:F2} rad/s'}" Style="{StaticResource ReadingValue}" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource TextColorDark}" />
+                                <Slider Style="{StaticResource ProgressBar}" Minimum="-10" Maximum="10" Value="{Binding GyroZ}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="Velocidad Angular: −10 … +10 rad/s" Style="{StaticResource SliderLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource FloatingCard}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Estado del Sistema" Style="{StaticResource SectionHeader}" />
+                        <Label Text="{Binding StatusText}" Style="{StaticResource Subtitle}" FontSize="14" TextColor="{StaticResource TextColorDark}" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>
